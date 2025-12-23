@@ -1,0 +1,48 @@
+query CartPaymentMethodsTransformRunInput {
+  cart {
+    lines {
+      id
+      quantity
+
+      purchaseTypeAttribute: attribute(key: "purchase_type") {
+        key
+        value
+      }
+
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          title
+          product {
+            id
+            title
+          }
+        }
+      }
+    }
+  }
+
+  paymentMethods {
+    id
+    name
+  }
+
+  shop {
+    paymentRulesSettings: metafield(
+      namespace: "payment_rules"
+      key: "settings"
+    ) {
+      value
+    }
+  }
+
+  paymentCustomization {
+    metafield(
+      namespace: "$app:payment_rules"
+      key: "settings"
+    ) {
+      value
+    }
+  }
+}

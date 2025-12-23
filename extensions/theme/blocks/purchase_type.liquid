@@ -1,0 +1,74 @@
+<div class="purchase-type" style="margin: 12px 0;">
+  <label style="margin-right: 12px;">
+    <input type="radio" name="purchase_type" value="otp" checked>
+    One-Time Purchase
+  </label>
+
+  <label>
+    <input type="radio" name="purchase_type" value="subscription">
+    Subscription
+  </label>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const STORAGE_KEY = "purchase_type_selection";
+
+  /* ----------------------------
+     Restore saved selection
+  -----------------------------*/
+  const savedType = localStorage.getItem(STORAGE_KEY);
+  if (savedType) {
+    const radio = document.querySelector(
+      `input[name="purchase_type"][value="${savedType}"]`
+    );
+    if (radio) radio.checked = true;
+  }
+
+  /* ----------------------------
+     Save selection on change
+  -----------------------------*/
+  document.querySelectorAll('input[name="purchase_type"]').forEach(radio => {
+    radio.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_KEY, radio.value);
+    });
+  });
+
+  /* -------------------------------------------------
+     PATCH FETCH FOR AJAX ADD-TO-CART (IMPORTANT)
+     Works for Dawn / test-data / modern themes
+  --------------------------------------------------*/
+  const originalFetch = window.fetch;
+
+  window.fetch = async (...args) => {
+    const [url, options] = args;
+
+    if (
+      typeof url === "string" &&
+      url.includes("/cart/add") &&
+      options &&
+      options.body instanceof FormData
+    ) {
+      const selected = document.querySelector(
+        'input[name="purchase_type"]:checked'
+      );
+
+      if (selected) {
+        options.body.append(
+          "properties[purchase_type]",
+          selected.value
+        );
+      }
+    }
+
+    return originalFetch(...args);
+  };
+});
+</script>
+
+{% schema %}
+{
+  "name": "Purchase Type Selector",
+  "target": "section"
+}
+{% endschema %}
